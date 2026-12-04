@@ -19,9 +19,6 @@
   var CATALOG_META_KEY = 'prizmothyn_catalog_meta_v2';
   var CATALOG_CACHE_VERSION = 2;
   var SYNC_INTERVAL = 10 * 60 * 1000;
-  var AD_EVERY = 15;
-  var AD_KEY = '8dbb602ebcae476bccc44b9d9dae9e97';
-  var AD_SCRIPT_URL = 'https://bauval.org/22/' + AD_KEY;
 
   var CATEGORY_MAP = {
     Addon: 'Addons', Mashup: 'Addons', World: 'Mapas', SkinPack: 'Skins',
@@ -742,37 +739,6 @@
       '</a></article>';
   }
 
-  function createInlineAdSlot(position, listKey) {
-    var slot = document.createElement('aside');
-    slot.className = 'addon-inline-ad';
-    slot.dataset.addonAdPosition = String(position);
-    slot.dataset.addonAdList = listKey;
-    slot.setAttribute('aria-label', 'Publicidad');
-    slot.innerHTML = '<p class="addon-inline-ad-label">Publicidad</p>' +
-      '<div class="addon-banner-frame"></div>';
-    return slot;
-  }
-
-  function loadInlineAd(slot) {
-    if (!slot || slot.dataset.addonAdLoaded === 'true') return;
-    var frame = slot.querySelector('.addon-banner-frame');
-    if (!frame) return;
-    slot.dataset.addonAdLoaded = 'true';
-    window.atOptions = {
-      key: AD_KEY,
-      format: 'iframe',
-      height: 250,
-      width: 300,
-      params: {}
-    };
-    var script = document.createElement('script');
-    script.async = false;
-    script.setAttribute('data-cfasync', 'false');
-    script.src = AD_SCRIPT_URL;
-    script.onerror = function () { slot.classList.add('hidden'); };
-    frame.appendChild(script);
-  }
-
   function render() {
     var page = $('.addons-page');
     if (!page || !ensureToolbar()) return;
@@ -792,7 +758,6 @@
     }
 
     var grid = $('#addonsGrid'), footer = $('#addonsFooter');
-    var adListKey = state.q + '|' + state.cat + '|' + state.page;
     if (state.loading || state.error) {
       grid.innerHTML = state.error
         ? '<div class="addon-empty" style="grid-column:1/-1"><p>' + esc(state.error) + '</p></div>'
@@ -811,22 +776,9 @@
     if (!slice.length) {
       grid.innerHTML = '<div class="addon-empty" style="grid-column:1/-1">No hay resultados.</div>';
     } else {
-      // Reutilizamos los slots ya cargados para no volver a pedir el banner
-      // cada vez que se repinta la cuadrícula.
-      var existingSlots = {};
-      $$('[data-addon-ad-position]', grid).forEach(function (slot) {
-        if (slot.dataset.addonAdList === adListKey) {
-          existingSlots[slot.dataset.addonAdPosition] = slot;
-        }
-      });
       grid.innerHTML = '';
-      slice.forEach(function (it, i) {
+      slice.forEach(function (it) {
         grid.insertAdjacentHTML('beforeend', cardHTML(it, newVersionId));
-        var position = i + 1;
-        if (position % AD_EVERY !== 0) return;
-        var slot = existingSlots[String(position)] || createInlineAdSlot(position, adListKey);
-        grid.appendChild(slot);
-        loadInlineAd(slot);
       });
     }
 

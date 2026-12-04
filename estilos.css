@@ -807,25 +807,6 @@
   .left { position: sticky; top: 86px; display: flex; flex-direction: column; gap: 16px; }
   .center { min-width: 0; }
   .right { position: sticky; top: 86px; }
-  .native-ad-slot {
-    max-width: 680px;
-    margin: 24px auto 0;
-    padding: 12px;
-    border: 1px solid var(--line);
-    border-radius: 16px;
-    background: var(--panel);
-  }
-  .native-ad-label {
-    margin: 0 0 8px;
-    color: var(--muted);
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: .06em;
-    text-align: center;
-    text-transform: uppercase;
-  }
-  .native-ad-content { min-width: 0; }
-  .native-ad-content:empty { display: none; }
 
   .mini-profile { padding: 18px; }
   .mini-top { display: flex; align-items: center; gap: 12px; }
@@ -1477,30 +1458,6 @@
   }
   .addon-card:hover { transform: translateY(-2px); border-color: rgba(var(--brand-rgb), .45); }
   .addon-card:active { transform: scale(.99); }
-  .addon-inline-ad {
-    display: grid;
-    grid-column: 1 / -1;
-    justify-items: center;
-    gap: 6px;
-    min-width: 0;
-    padding: 4px 0;
-  }
-  .addon-inline-ad-label {
-    margin: 0;
-    color: var(--muted);
-    font-size: 10px;
-    font-weight: 700;
-    letter-spacing: .06em;
-    text-transform: uppercase;
-  }
-  .addon-banner-frame {
-    display: grid;
-    width: min(300px, 100%);
-    min-height: 250px;
-    place-items: center;
-    overflow: hidden;
-  }
-  .addon-banner-frame iframe { max-width: 100%; border: 0; }
   .addon-card-open {
     display: flex;
     flex: 1;
