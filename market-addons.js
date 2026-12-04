@@ -19,6 +19,7 @@
   var CATALOG_META_KEY = 'prizmothyn_catalog_meta_v2';
   var CATALOG_CACHE_VERSION = 2;
   var SYNC_INTERVAL = 10 * 60 * 1000;
+  var AD_EVERY = 15;
 
   var CATEGORY_MAP = {
     Addon: 'Addons', Mashup: 'Addons', World: 'Mapas', SkinPack: 'Skins',
@@ -739,6 +740,15 @@
       '</a></article>';
   }
 
+  function createInlineAdSlot(position, listKey) {
+    var slot = document.createElement('aside');
+    slot.className = 'ad-slot ad-slot--grid';
+    slot.setAttribute('aria-label', 'Publicidad');
+    slot.dataset.addonAdPosition = String(position);
+    slot.dataset.addonAdList = listKey;
+    return slot;
+  }
+
   function render() {
     var page = $('.addons-page');
     if (!page || !ensureToolbar()) return;
@@ -758,6 +768,7 @@
     }
 
     var grid = $('#addonsGrid'), footer = $('#addonsFooter');
+    var adListKey = state.q + '|' + state.cat + '|' + state.page;
     if (state.loading || state.error) {
       grid.innerHTML = state.error
         ? '<div class="addon-empty" style="grid-column:1/-1"><p>' + esc(state.error) + '</p></div>'
@@ -776,9 +787,20 @@
     if (!slice.length) {
       grid.innerHTML = '<div class="addon-empty" style="grid-column:1/-1">No hay resultados.</div>';
     } else {
+      var existingSlots = {};
+      $$('[data-addon-ad-position]', grid).forEach(function (slot) {
+        if (slot.dataset.addonAdList === adListKey) {
+          existingSlots[slot.dataset.addonAdPosition] = slot;
+        }
+      });
       grid.innerHTML = '';
-      slice.forEach(function (it) {
+      slice.forEach(function (it, i) {
         grid.insertAdjacentHTML('beforeend', cardHTML(it, newVersionId));
+        var position = i + 1;
+        if (position % AD_EVERY !== 0) return;
+        var slot = existingSlots[String(position)] || createInlineAdSlot(position, adListKey);
+        grid.appendChild(slot);
+        if (window.PrizmothynAds) window.PrizmothynAds.mountBanner(slot);
       });
     }
 

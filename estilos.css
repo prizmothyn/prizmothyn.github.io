@@ -1458,6 +1458,20 @@
   }
   .addon-card:hover { transform: translateY(-2px); border-color: rgba(var(--brand-rgb), .45); }
   .addon-card:active { transform: scale(.99); }
+  .ad-slot {
+    display: flex;
+    grid-column: 1 / -1;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-width: 0;
+    margin: 18px auto;
+    overflow: hidden;
+  }
+  .ad-slot--bottom { min-height: 100px; }
+  .ad-slot--grid { min-height: 250px; margin: 6px 0; }
+  .ad-slot--detail { min-height: 250px; max-width: 728px; }
+  .ad-slot.is-empty { display: none; }
   .addon-card-open {
     display: flex;
     flex: 1;

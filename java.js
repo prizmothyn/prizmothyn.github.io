@@ -8,6 +8,7 @@
 
   var API_URL = 'https://script.google.com/macros/s/AKfycbzG8QOsYT3RICly7rITgydaCDQtgmZSx0rvh2xnZUzc4_o0yTW21wtoHHzHWfwocSHG/exec';
   var PAGE_SIZE = 48;
+  var AD_EVERY = 15;
 
   var SORT_OPTIONS = [
     { key: 'descargas', label: 'Descargas', type: 'num', dir: 'desc' },
@@ -274,9 +275,23 @@
     var start = state.page * PAGE_SIZE;
     var slice = state.visible.slice(start, start + PAGE_SIZE);
     var grid = $('#catalogGrid');
-    grid.innerHTML = slice.length
-      ? slice.map(cardHTML).join('')
-      : '<div class="addon-empty" style="grid-column:1/-1">No hay resultados para esta búsqueda.</div>';
+    if (!slice.length) {
+      grid.innerHTML = '<div class="addon-empty" style="grid-column:1/-1">No hay resultados para esta búsqueda.</div>';
+    } else {
+      var html = '';
+      slice.forEach(function (item, i) {
+        html += cardHTML(item);
+        if ((i + 1) % AD_EVERY === 0) {
+          html += '<aside class="ad-slot ad-slot--grid" aria-label="Publicidad"></aside>';
+        }
+      });
+      grid.innerHTML = html;
+      if (window.PrizmothynAds) {
+        Array.prototype.forEach.call(grid.querySelectorAll('.ad-slot'), function (slot) {
+          window.PrizmothynAds.mountBanner(slot);
+        });
+      }
+    }
 
     var countEl = $('#catalogCount');
     if (countEl) countEl.textContent = state.items.length.toLocaleString('es-ES') + ' publicaciones';

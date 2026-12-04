@@ -1,4 +1,4 @@
-const VERSION = 'v18';
+const VERSION = 'v20';
 const SHELL_CACHE = 'prizmothyn-' + VERSION;
 const RUNTIME_CACHE = 'prizmothyn-runtime-' + VERSION;
 const CATALOG_PREFIX = 'prizmothyn-catalog-';
@@ -9,6 +9,7 @@ const APP_SHELL = [
   './ID.html',
   './manifest.json',
   './market-addons.js',
+  './ads/prizmothyn-ads.js',
   './assets/marketplace/worker.js',
   './assets/marketplace/pkg/web_rustcoin_bg.wasm',
   './icon/icon.png',

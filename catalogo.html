@@ -37,6 +37,7 @@
       </div>
       <div class="center-load"><div class="spinner"></div></div>
     </div>
+    <aside id="catalogoAdSlot" class="ad-slot ad-slot--bottom" aria-label="Publicidad"></aside>
   </section>
 </main>
 
@@ -53,6 +54,20 @@
   </div>
 </div>
 
+<script src="ads/prizmothyn-ads.js"></script>
 <script src="java.js"></script>
+<script>
+  (function () {
+    function mountCatalogAd() {
+      if (!window.PrizmothynAds) return;
+      window.PrizmothynAds.mountBanner(document.getElementById('catalogoAdSlot'));
+    }
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', mountCatalogAd);
+    } else {
+      mountCatalogAd();
+    }
+  })();
+</script>
 </body>
 </html>

@@ -1,12 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-M5LGKMVJ"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-</script>
+<script src="ads/prizmothyn-ads.js"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="strict-origin-when-cross-origin">
@@ -133,6 +128,17 @@
   .status a { font-weight: 800; }
   .footer { margin-top: 18px; text-align: center; color: var(--muted); font-size: 12px; }
   .hidden { display: none !important; }
+  .ad-slot {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-width: 0;
+    margin: 18px auto;
+    overflow: hidden;
+  }
+  .ad-slot--detail { min-height: 250px; max-width: 728px; }
+  .ad-slot.is-empty { display: none; }
   @media (max-width: 640px) {
     .wrap { padding: 14px 12px 48px; }
     .detail { padding: 15px; }
@@ -226,7 +232,23 @@
       <div class="state"><div class="spinner"></div><h1>Cargando addon…</h1></div>
     </main>
     <p class="footer">Prizmothyn · Catálogo de complementos para Minecraft Bedrock</p>
+    <aside id="detailAdSlot" class="ad-slot ad-slot--detail" aria-label="Publicidad"></aside>
   </div>
+
+<script>
+(function () {
+  function mountAd() {
+    if (!window.PrizmothynAds) return;
+    window.PrizmothynAds.mountDetail(document.getElementById('detailAdSlot'));
+    window.PrizmothynAds.loadSocialBar();
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', mountAd);
+  } else {
+    mountAd();
+  }
+})();
+</script>
 
 <script>
 (function () {

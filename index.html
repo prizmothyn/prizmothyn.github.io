@@ -1,12 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-M5LGKMVJ"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-</script>
+<script src="ads/prizmothyn-ads.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Outfit:wght@600;700;800&family=Press+Start+2P&display=swap" rel="stylesheet">
@@ -853,6 +848,20 @@
   }
   .addon-card:hover { transform: translateY(-2px); border-color: rgba(var(--brand-rgb), .45); }
   .addon-card:active { transform: scale(.99); }
+  .ad-slot {
+    display: flex;
+    grid-column: 1 / -1;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-width: 0;
+    margin: 18px auto;
+    overflow: hidden;
+  }
+  .ad-slot--bottom { min-height: 100px; }
+  .ad-slot--grid { min-height: 250px; margin: 6px 0; }
+  .ad-slot--detail { min-height: 250px; max-width: 728px; }
+  .ad-slot.is-empty { display: none; }
   .addon-card-open {
     display: flex;
     flex: 1;
@@ -2737,6 +2746,7 @@
   <main class="layout">
     <section class="center">
       <div id="view"></div>
+      <aside id="nativeAdSlot" class="ad-slot ad-slot--bottom" aria-label="Publicidad"></aside>
     </section>
     <aside class="right"></aside>
   </main>
@@ -3618,6 +3628,10 @@
   function showApp() {
     hideBoot();
     $('#appScreen').classList.remove('hidden');
+    if (window.PrizmothynAds) {
+      window.PrizmothynAds.mountBanner(document.getElementById('nativeAdSlot'));
+      window.PrizmothynAds.loadSocialBar();
+    }
     if (!window.location.hash || window.location.hash === '#') {
       syncHash(state.view || 'addons');
     }
@@ -5375,6 +5389,15 @@
     '</article>';
   }
 
+  function createAddonAdSlot_(position, listKey) {
+    var slot = document.createElement('aside');
+    slot.className = 'ad-slot ad-slot--grid';
+    slot.setAttribute('aria-label', 'Publicidad');
+    slot.dataset.addonAdPosition = String(position);
+    slot.dataset.addonAdList = listKey;
+    return slot;
+  }
+
   function canManageSeeds_() {
     // El backend comprueba la allowlist PRIZ_SEED_ADMIN_GUESTS con el guestId.
     try { return localStorage.getItem('wl_seed_admin') === '1'; } catch (e) { return false; }
@@ -6522,9 +6545,23 @@
         (a.q ? 'No se encontraron complementos para “' + esc(a.q) + '”.' : 'Todavía no hay complementos disponibles.') +
         '</div>';
     } else {
+      var listKey = a.cacheKey || [
+        a.category, a.q, a.sort, a.scope, a.collectionId
+      ].join('|');
+      var existingSlots = {};
+      Array.prototype.forEach.call(grid.querySelectorAll('[data-addon-ad-position]'), function (slot) {
+        if (slot.dataset.addonAdList === listKey) {
+          existingSlots[slot.dataset.addonAdPosition] = slot;
+        }
+      });
       grid.innerHTML = '';
-      a.items.forEach(function (addon) {
+      a.items.forEach(function (addon, index) {
         grid.insertAdjacentHTML('beforeend', addonCardHTML(addon));
+        var position = index + 1;
+        if (position % 15 !== 0) return;
+        var slot = existingSlots[String(position)] || createAddonAdSlot_(position, listKey);
+        grid.appendChild(slot);
+        if (window.PrizmothynAds) window.PrizmothynAds.mountBanner(slot);
       });
     }
 
