@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer-when-downgrade">
+<title>Publicidad</title>
+<style>
+  html, body { margin: 0; padding: 0; background: transparent; overflow: hidden; }
+  body { display: flex; align-items: center; justify-content: center; min-height: 250px; }
+  iframe { border: 0; max-width: 100%; }
+</style>
+</head>
+<body>
+<script>
+(function () {
+  'use strict';
+
+  var BANNER = 'https://unfoldedtrade.com/bvXnV/std.GalS0_YbWdcw/neVmO9/u/ZUUOlgkqPUTBcA2tO/TSA/2_NQTwcItJNwzhYn5fM_DzYu2sMjQZ';
+  var DETAIL = 'https://unfoldedtrade.com/bFXuV/s.dfG-lG0DY/WacM/wezmP9guUZjUEllk_PlTKcY2nOKTWAX3QM/DKUBtINiz_Yz5JMXDycowROHQb';
+  var allowed = [BANNER, DETAIL];
+
+  var src = '';
+  try {
+    src = new URLSearchParams(window.location.search).get('src') || '';
+  } catch (e) {
+    src = '';
+  }
+  if (allowed.indexOf(src) === -1) return;
+
+  var script = document.createElement('script');
+  script.async = true;
+  script.setAttribute('data-cfasync', 'false');
+  script.referrerPolicy = 'no-referrer-when-downgrade';
+  script.settings = {};
+  script.src = src;
+  document.body.appendChild(script);
+})();
+</script>
+</body>
+</html>

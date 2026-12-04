@@ -1,6 +1,7 @@
 /*
  * Anuncios de Prizmothyn (plataforma nueva).
- * Carga cada formato y lo monta en la zona correspondiente.
+ * Cada banner se monta en su propio iframe para que la red no limite
+ * la zona a una sola impresión por página.
  */
 (function () {
   'use strict';
@@ -10,7 +11,8 @@
   var SOCIAL_SRC = 'https://unfoldedtrade.com/bvXjV.sPdCGRlg0-YHWIcZ/SeZmc9quLZ/Ucl-kwP/T/cy2ZOKTbAk3WMfj/k/t_NNzzYm5gMIDxcVz/MtwF';
   var POPUNDER_SRC = 'https://funny-tooth.com/cMD_9i6Zb.2r5flaSeWSQb9/NCzTYA5LMTD/c/0kN-Sl0d3HNTjxknw/NdzMQ/5v';
 
-  function createScript(src) {
+  function inject(src, parent) {
+    if (!src) return null;
     var script = document.createElement('script');
     script.async = true;
     script.setAttribute('data-cfasync', 'false');
@@ -18,45 +20,59 @@
     script.referrerPolicy = 'no-referrer-when-downgrade';
     script.settings = {};
     script.src = src;
-    return script;
-  }
-
-  function inject(src, parent) {
-    if (!src) return null;
-    var script = createScript(src);
     (parent || document.body || document.head).appendChild(script);
     return script;
   }
 
-  // El anuncio se inserta como hermano del <script>. Si la red no responde,
-  // ocultamos el hueco para no dejar espacios vacíos.
-  function watchSlot(container) {
-    var finished = false;
-    function hasAd() {
-      return !!(container.querySelector('iframe') || container.querySelector('[id]:not(script)'));
-    }
-    function finish() {
-      if (finished) return;
-      finished = true;
-      observer.disconnect();
-      if (!hasAd()) container.classList.add('is-empty');
-    }
-    var observer = new MutationObserver(function () {
-      if (!hasAd()) return;
-      finished = true;
-      container.classList.remove('is-empty');
-      observer.disconnect();
-    });
-    observer.observe(container, { childList: true, subtree: true });
-    window.setTimeout(finish, 10000);
+  function createFrame(src) {
+    var frame = document.createElement('iframe');
+    frame.src = 'ads/ad-frame.html?src=' + encodeURIComponent(src);
+    frame.className = 'priz-ad-frame';
+    frame.title = 'Publicidad';
+    frame.setAttribute('scrolling', 'no');
+    frame.setAttribute('frameborder', '0');
+    frame.setAttribute('data-priz-frame', '1');
+    frame.style.cssText = 'border:0;width:300px;height:250px;max-width:100%;display:block;background:transparent;';
+    return frame;
   }
 
-  function mount(container, src) {
+  function frameHasAd(frame) {
+    try {
+      var doc = frame.contentDocument;
+      return !!(doc && doc.querySelector('iframe'));
+    } catch (error) {
+      return false;
+    }
+  }
+
+  function watchSlot(container, frame, fallbackSrc) {
+    var tries = 0;
+    var switched = false;
+    var timer = window.setInterval(function () {
+      if (frameHasAd(frame)) {
+        container.classList.remove('is-empty');
+        window.clearInterval(timer);
+        return;
+      }
+      tries += 1;
+      if (!switched && fallbackSrc && tries >= 16) {
+        switched = true;
+        frame.src = 'ads/ad-frame.html?src=' + encodeURIComponent(fallbackSrc);
+        return;
+      }
+      if (tries >= 40) {
+        container.classList.add('is-empty');
+        window.clearInterval(timer);
+      }
+    }, 500);
+  }
+
+  function mount(container, src, fallbackSrc) {
     if (!container || !src || container.getAttribute('data-priz-ad-mounted') === '1') return;
     container.setAttribute('data-priz-ad-mounted', '1');
-    var script = createScript(src);
-    container.appendChild(script);
-    watchSlot(container);
+    var frame = createFrame(src);
+    container.appendChild(frame);
+    watchSlot(container, frame, fallbackSrc);
   }
 
   var socialStarted = false;
@@ -86,7 +102,7 @@
 
   window.PrizmothynAds = {
     mountBanner: function (container) { mount(container, BANNER_SRC); },
-    mountDetail: function (container) { mount(container, DETAIL_SRC); },
+    mountDetail: function (container) { mount(container, DETAIL_SRC, BANNER_SRC); },
     loadSocialBar: loadSocialBar,
     loadPopunder: loadPopunder
   };

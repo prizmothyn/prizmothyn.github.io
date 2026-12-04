@@ -1,4 +1,4 @@
-const VERSION = 'v20';
+const VERSION = 'v21';
 const SHELL_CACHE = 'prizmothyn-' + VERSION;
 const RUNTIME_CACHE = 'prizmothyn-runtime-' + VERSION;
 const CATALOG_PREFIX = 'prizmothyn-catalog-';
@@ -10,6 +10,7 @@ const APP_SHELL = [
   './manifest.json',
   './market-addons.js',
   './ads/prizmothyn-ads.js',
+  './ads/ad-frame.html',
   './assets/marketplace/worker.js',
   './assets/marketplace/pkg/web_rustcoin_bg.wasm',
   './icon/icon.png',
@@ -124,6 +125,19 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== self.location.origin) return;
 
   if (request.mode === 'navigate') {
+    if (url.pathname.endsWith('/ads/ad-frame.html')) {
+      event.respondWith((async () => {
+        try {
+          const response = await fetch(request);
+          await save(SHELL_CACHE, request, response, false);
+          return response;
+        } catch (error) {
+          const cache = await caches.open(SHELL_CACHE);
+          return (await cache.match(request, { ignoreSearch: true })) || Response.error();
+        }
+      })());
+      return;
+    }
     event.respondWith(networkFirst(request, SHELL_CACHE, './index.html', 4000));
     return;
   }
